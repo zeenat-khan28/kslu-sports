@@ -42,6 +42,26 @@ export default async function CollegeDashboardPage() {
     .order('created_at', { ascending: false })
     .limit(5)
 
+  // Fetch confirmed sports count from Phase 1
+  const { data: initialResponses } = await adminDb
+    .from('initial_responses')
+    .select('sport_event_id')
+    .eq('college_id', collegeId)
+    .eq('participating', true)
+    
+  const confirmedCount = initialResponses?.length || 0
+
+  // Fetch detailed forms submitted count
+  const { data: detailedForms } = await adminDb
+    .from('detailed_forms')
+    .select('id, status')
+    .eq('college_id', collegeId)
+    .eq('status', 'submitted')
+    
+  const submittedDetailedCount = detailedForms?.length || 0
+  
+  const isPhase2Complete = confirmedCount > 0 && submittedDetailedCount === confirmedCount
+
   return (
     <div className="space-y-8 max-w-5xl">
       <div>
@@ -112,9 +132,19 @@ export default async function CollegeDashboardPage() {
         <div className="bg-[var(--color-surface)] rounded-lg border border-[var(--color-border)] shadow-sm overflow-hidden">
           <div className="bg-gray-50 border-b border-[var(--color-border)] p-4 flex justify-between items-center">
             <h2 className="font-bold text-[var(--color-text)] text-lg">Phase 2: Detailed Proforma</h2>
-            <span className="flex items-center text-sm font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-              <Clock className="w-4 h-4 mr-1.5" /> Pending
-            </span>
+            {isPhase2Complete ? (
+              <span className="flex items-center text-sm font-bold text-[var(--color-success)] bg-[var(--color-success)]/10 px-3 py-1 rounded-full">
+                <CheckCircle className="w-4 h-4 mr-1.5" /> Completed ({submittedDetailedCount}/{confirmedCount})
+              </span>
+            ) : initialSubmission ? (
+              <span className="flex items-center text-sm font-bold text-[var(--color-kslu-green)] bg-[var(--color-kslu-green)]/10 px-3 py-1 rounded-full">
+                <Clock className="w-4 h-4 mr-1.5" /> In Progress ({submittedDetailedCount}/{confirmedCount})
+              </span>
+            ) : (
+              <span className="flex items-center text-sm font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                <Clock className="w-4 h-4 mr-1.5" /> Pending
+              </span>
+            )}
           </div>
           
           <div className="p-6">
