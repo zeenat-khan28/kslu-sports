@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { geminiConfigured } from '@/lib/agent/gemini'
+import AssistantWidget from './assistant/AssistantWidget'
 import { 
   LayoutDashboard, 
   MapPin, 
@@ -10,7 +12,9 @@ import {
   Activity,
   Bell,
   Settings,
-  LogOut
+  LogOut,
+  Sparkles,
+  Trophy
 } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -65,9 +69,17 @@ export default async function AdminLayout({
             <Activity className="w-5 h-5 mr-3" />
             Sports Setup
           </Link>
+          <Link href="/admin/results" className="flex items-center px-4 py-3 text-sm font-medium text-[var(--color-text)] rounded hover:bg-[var(--color-kslu-saffron)]/10 hover:text-[var(--color-kslu-saffron)] transition-colors no-underline">
+            <Trophy className="w-5 h-5 mr-3" />
+            Scores &amp; Results
+          </Link>
           <Link href="/admin/announcements" className="flex items-center px-4 py-3 text-sm font-medium text-[var(--color-text)] rounded hover:bg-[var(--color-kslu-saffron)]/10 hover:text-[var(--color-kslu-saffron)] transition-colors no-underline">
             <Bell className="w-5 h-5 mr-3" />
             Announcements
+          </Link>
+          <Link href="/admin/assistant" className="flex items-center px-4 py-3 text-sm font-medium text-[var(--color-text)] rounded hover:bg-[var(--color-kslu-saffron)]/10 hover:text-[var(--color-kslu-saffron)] transition-colors no-underline">
+            <Sparkles className="w-5 h-5 mr-3" />
+            AI Assistant
           </Link>
         </nav>
         
@@ -86,9 +98,12 @@ export default async function AdminLayout({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="flex-1 p-8 pb-24 overflow-auto">
         {children}
       </main>
+
+      {/* Floating AI assistant (bottom-right) */}
+      <AssistantWidget configured={geminiConfigured()} />
     </div>
   )
 }
